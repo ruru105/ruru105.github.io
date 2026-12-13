@@ -86,6 +86,9 @@
     text-decoration: none;
     font-weight: 500;
     font-size: 0.98rem;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
   }
   .btn-primary{
     background: var(--teal);
@@ -95,9 +98,15 @@
     background: var(--teal-deep);
     color: #fff;
   }
+  .btn-primary:disabled{
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
   .btn-ghost{
     color: var(--ink);
     border: 1px solid var(--line);
+    background: transparent;
   }
   .btn-ghost:hover{
     border-color: var(--ink-soft);
@@ -200,7 +209,7 @@
     margin-bottom: 8px;
   }
 
-  .pain-list{ list-style: none; margin: 0; padding: 0; }
+  .pain-list{ list-style: none; margin: 0 0 32px; padding: 0; }
   .pain-item{
     display: flex;
     align-items: flex-start;
@@ -228,6 +237,52 @@
     color: var(--ink-soft);
   }
 
+  /* ---- 新規: 相談文の自動生成ボックス ---- */
+  .consult-box{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 28px 28px 24px;
+  }
+  .consult-label{
+    display: block;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .consult-textarea{
+    width: 100%;
+    min-height: 220px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    resize: vertical;
+  }
+  .consult-textarea::placeholder{ color: #93A096; }
+  .consult-actions{
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .consult-actions .btn{ padding: 11px 22px; font-size: 0.95rem; }
+  .copy-status{
+    font-size: 0.9rem;
+    color: var(--teal-deep);
+    min-height: 1.3em;
+  }
+  .consult-hint{
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    margin: 14px 0 0;
+  }
+
   footer{
     padding: 40px 0 60px;
     color: var(--ink-soft);
@@ -243,6 +298,9 @@
     .work-links{ grid-column: 1; grid-row: auto; align-items: flex-start; margin-top: 4px; }
     .about-fact{ flex-direction: column; gap: 4px; }
     .about-fact dt{ flex: none; }
+    .consult-box{ padding: 22px 18px 20px; }
+    .consult-actions{ flex-direction: column; align-items: stretch; }
+    .consult-actions .btn{ width: 100%; text-align: center; }
   }
 
   @media (prefers-reduced-motion: no-preference){
@@ -422,30 +480,44 @@
   <div class="wrap">
     <div class="section-head">
       <h2>こんなことで困っていませんか</h2>
-      <p>当てはまるものがあれば、それだけでも聞かせてください。</p>
+      <p>当てはまるものを選ぶと、下にご相談内容の下書きが自動で作成されます。</p>
     </div>
     <ul class="pain-list">
       <li class="pain-item">
-        <input type="checkbox" id="p1">
+        <input type="checkbox" id="p1" data-text="シフト作成や勤怠のチェックに毎月時間がかかっている">
         <label for="p1">シフト作成や勤怠のチェックに毎月時間がかかっている</label>
       </li>
       <li class="pain-item">
-        <input type="checkbox" id="p2">
+        <input type="checkbox" id="p2" data-text="入金記録や請求データの照合を、手作業で見比べている">
         <label for="p2">入金記録や請求データの照合を、手作業で見比べている</label>
       </li>
       <li class="pain-item">
-        <input type="checkbox" id="p3">
+        <input type="checkbox" id="p3" data-text="申し送りや引き継ぎの抜け漏れが心配になることがある">
         <label for="p3">申し送りや引き継ぎの抜け漏れが心配になることがある</label>
       </li>
       <li class="pain-item">
-        <input type="checkbox" id="p4">
+        <input type="checkbox" id="p4" data-text="ExcelやCSVの入力ミスのチェックに時間を取られている">
         <label for="p4">ExcelやCSVの入力ミスのチェックに時間を取られている</label>
       </li>
       <li class="pain-item">
-        <input type="checkbox" id="p5">
+        <input type="checkbox" id="p5" data-text="毎月、似たような集計作業を繰り返している">
         <label for="p5">毎月、似たような集計作業を繰り返している</label>
       </li>
     </ul>
+
+    <!-- ここから新規: 相談文の自動生成ボックス -->
+    <div class="consult-box">
+      <label class="consult-label" for="consultText">ご相談内容(自動作成・自由に編集できます)</label>
+      <textarea id="consultText" class="consult-textarea" placeholder="上のチェック項目を選ぶと、ここにご相談文の下書きが自動で入ります。内容は自由に書き換えられます。"></textarea>
+      <div class="consult-actions">
+        <button type="button" id="copyBtn" class="btn btn-primary" disabled>この内容をコピーする</button>
+        <button type="button" id="regenBtn" class="btn btn-ghost">選択項目から作り直す</button>
+        <span id="copyStatus" class="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="consult-hint">コピーした内容は、下の「相談する」セクションのフォームやメールに貼り付けてお使いください。</p>
+    </div>
+    <!-- ここまで新規 -->
+
   </div>
 </section>
 
@@ -458,7 +530,7 @@
           <p>どれか一つでも当てはまれば、まずは今の業務のやり方を聞かせてください。すでにあるやり方に合わせて、小さく始められる自動化をご提案します。</p>
           <p><a class="btn btn-primary" href="https://forms.gle/5nXwrgxs7GzmWVs77" target="_blank" rel="noopener">フォームで相談する</a></p>
           <p style="margin-top: 15px; font-size: 0.95rem; color: #52635a;">または直接メールでも受け付けています：<br>
-            <a href="mailto:ruru105.contact@gmail.com?subject=【ご相談】業務自動化について" style="color: #2D5146; font-weight: bold; text-decoration: underline;">ruru105.contact@gmail.com</a>
+            <a id="mailLink" href="mailto:ruru105.contact@gmail.com?subject=【ご相談】業務自動化について" style="color: #2D5146; font-weight: bold; text-decoration: underline;">ruru105.contact@gmail.com</a>
           </p>
           <p class="contact-note">お名前・施設名・ご連絡先・お困りごとをご記入ください。返信は数日いただくことがあります。急ぎでない場合でも、お気軽にご連絡ください。</p>
         </div>
@@ -470,6 +542,108 @@
     <p>Ropochi ／ 作品一覧は <a href="https://github.com/ruru105" target="_blank" rel="noopener">GitHub</a> で公開しています。制作の様子は <a href="https://x.com/eLOrKXflHUDVu09" target="_blank" rel="noopener">X(@eLOrKXflHUDVu09)</a> でも発信しています。</p>
   </div>
 </footer>
+
+<script>
+(function(){
+  'use strict';
+  var checkboxes = Array.prototype.slice.call(document.querySelectorAll('.pain-item input[type="checkbox"]'));
+  var textarea = document.getElementById('consultText');
+  var copyBtn = document.getElementById('copyBtn');
+  var regenBtn = document.getElementById('regenBtn');
+  var copyStatus = document.getElementById('copyStatus');
+  var mailLink = document.getElementById('mailLink');
+  var mailSubject = '【ご相談】業務自動化について';
+  var mailTo = 'ruru105.contact@gmail.com';
+
+  var userEdited = false; // ユーザーが手動で編集したら true にし、チェック操作での自動上書きを止める
+
+  function buildText(){
+    var checked = checkboxes.filter(function(cb){ return cb.checked; })
+                             .map(function(cb){ return cb.getAttribute('data-text'); });
+    if(checked.length === 0){ return ''; }
+    var body = 'ご担当者様\n\n現在、以下のようなことで困っております。\n\n';
+    body += checked.map(function(t){ return '・' + t; }).join('\n');
+    body += '\n\n上記について、どのような形で自動化・効率化できそうか、一度ご相談させていただけますと幸いです。\nお忙しいところ恐れ入りますが、よろしくお願いいたします。';
+    return body;
+  }
+
+  function updateMailLink(){
+    var body = encodeURIComponent(textarea.value);
+    mailLink.href = 'mailto:' + mailTo + '?subject=' + encodeURIComponent(mailSubject) +
+                     (textarea.value ? ('&body=' + body) : '');
+  }
+
+  function updateButtons(){
+    copyBtn.disabled = textarea.value.trim().length === 0;
+  }
+
+  function regenerate(){
+    textarea.value = buildText();
+    userEdited = false;
+    updateMailLink();
+    updateButtons();
+  }
+
+  checkboxes.forEach(function(cb){
+    cb.addEventListener('change', function(){
+      if(!userEdited){
+        regenerate();
+      }else{
+        // 編集済みの場合、チェック操作では上書きしない(「作り直す」ボタンで明示的に反映)
+        updateMailLink();
+        updateButtons();
+      }
+    });
+  });
+
+  textarea.addEventListener('input', function(){
+    userEdited = true;
+    updateMailLink();
+    updateButtons();
+  });
+
+  regenBtn.addEventListener('click', function(){
+    regenerate();
+    textarea.focus();
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = textarea.value;
+    if(!text) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(showCopied, fallbackCopy);
+    }else{
+      fallbackCopy();
+    }
+  });
+
+  function fallbackCopy(){
+    try{
+      textarea.focus();
+      textarea.select();
+      var ok = document.execCommand('copy');
+      if(ok){ showCopied(); }
+      else{ showFailed(); }
+    }catch(e){
+      showFailed();
+    }
+  }
+
+  function showCopied(){
+    copyStatus.textContent = 'コピーしました!';
+    window.clearTimeout(showCopied._t);
+    showCopied._t = window.setTimeout(function(){ copyStatus.textContent = ''; }, 2500);
+  }
+
+  function showFailed(){
+    copyStatus.textContent = 'コピーできませんでした。テキストを選択して手動でコピーしてください。';
+  }
+
+  // 初期状態
+  updateButtons();
+  updateMailLink();
+})();
+</script>
 
 </body>
 </html>
